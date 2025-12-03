@@ -5,3 +5,6 @@ node_modules
 *.vsix
 src/utils/junk/
 resources/
+.vscode/
+.vscode/launch.json
+.env.example

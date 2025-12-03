@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 import { clearAndShow, log } from "./utils/logger.js";
 import { analyzeCode } from "./agents/codeAnalyzer.js";
 import { runTests } from "./agents/testRunner.js";
-import { generateApiDocsFromCode, saveDocumentationToFile } from "./agents/docGenerator.js";
+import { generateApiDocsFromEndpoints, saveDocumentationToFile } from "./agents/docGenerator.js";
 import { analyzeEdgeCases } from "./agents/codeFeedback.js";
 import * as path from "path";
 import * as fs from "fs";
@@ -465,8 +465,12 @@ log(feedback);
       let code = args?.code || lastAnalyzedCode;
 
       if (!code && filePath) {
-        const doc = await vscode.workspace.openTextDocument(filePath);
-        code = doc.getText();
+        try {
+            const doc = await vscode.workspace.openTextDocument(filePath);
+            code = doc.getText();
+        } catch (e) {
+            console.error("Could not read file", e);
+        }
       }
 
       if (!code) {
@@ -485,7 +489,14 @@ log(feedback);
       },
       async () => {
         try {
-          const markdown = await generateApiDocsFromCode(code);
+          const endpoints = await analyzeCode(code);
+          if (!endpoints || endpoints.length === 0) {
+              vscode.window.showErrorMessage("Gemini could not find any endpoints to document.");
+              return;
+          }
+
+          // const markdown = await generateApiDocsFromCode(endpoints);
+          const markdown = await generateApiDocsFromEndpoints(endpoints);
           await saveDocumentationToFile(markdown);
         } catch (err: any) {
           vscode.window.showErrorMessage("Documentation generation failed: " + err.message);

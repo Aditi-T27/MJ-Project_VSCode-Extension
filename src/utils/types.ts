@@ -2,6 +2,15 @@ export type Endpoint = {
   method: string;
   endpoint: string;
   body?: any;
+  description?: string;
+  parameters?: Array<{
+    name: string;
+    type: string;
+    location: 'path' | 'query' | 'header';
+    description: string;
+  }>;
+  responses?: number[]; // Array of expected status codes (e.g., [200, 400])
+  permissions?: string;
 };
 
 // interface ErrorDetails {

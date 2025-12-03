@@ -4,39 +4,32 @@ import { log } from "../utils/logger.js";
 
 export async function analyzeCode(code: string): Promise<Endpoint[]> {
   const prompt = `
-    Analyze the following backend JavaScript/TypeScript code.
-    Extract all REST API endpoints with these details:
-      - "method": HTTP method (GET, POST, PUT, PATCH, DELETE)
-      - "endpoint": the route path (e.g., "/users")
-      - "body" (optional): if the endpoint expects a request body (for POST, PUT, PATCH, get),
-        provide realistic example data for each field instead of types. Use plausible values
-        like names, emails, numbers, booleans, arrays, etc.
-      - Strictly only consider the Endpoints from the code sent, do not add any other endpoints, consider only the request body asked in the endpoint do not add any extra fields.
-      - in case of  code like:
-          
-     
-app.get("/products/:id", (req, res) => {
-  const { id } = req.params;
+   Analyze the following backend JavaScript/TypeScript code.
+    Extract all REST API endpoints with detailed metadata.
+    
+    For each endpoint, strictly extract the following fields:
+    1. "method": HTTP method (GET, POST, etc.)
+    2. "endpoint": The route path (e.g., "/users/:id")
+    3. "body": Realistic JSON example for the request body (if POST/PUT/PATCH).
+    4. "description": A short, clear summary of what the endpoint does (infer from code or comments).
+    5. "parameters": An array of path parameters (:id) or query parameters (?limit=10).
+       - Structure each parameter as: { "name": "...", "type": "string/number", "location": "path/query", "description": "..." }
+    6. "responses": A list of HTTP status codes visible in the code (e.g., 200, 201, 400, 404).
+    7. "permissions": Infer auth requirements (e.g., "Requires Auth", "Admin Only", or "Public").
 
-  return res.status(200)
-  res.json(product);
-}); where you do not have access to the database to enable provision of the right id, then have a look in the comments that has the user provided
-any reference as //id->1 then us can use that id as a field to test that is make the url like /product/1 or else simply do not provide anything
+    Return ONLY a valid JSON array (no explanations or text) matching the structure required for each endpoint. Do not add fields not requested.
 
-    For example, if the code contains:
-      app.post("/users", (req, res) => {
-        const { name, age } = req.body;
-      });
-
-    The output should be:
+    Example Output Structure (Must be strictly followed):
     [
-      { "method": "POST", "endpoint": "/users", "body": { "name": "Aditi", "age": 19 } }
-    ]
-
-    Return ONLY a valid JSON array (no explanations or text), like:
-    [
-      { "method": "GET", "endpoint": "/users" },
-      { "method": "POST", "endpoint": "/login", "body": { "username": "aditi123", "password": "pass123" } }
+      {
+        "method": "POST",
+        "endpoint": "/users",
+        "body": { "name": "Aditi", "age": 19 },
+        "description": "Creates a new user.",
+        "parameters": [],
+        "responses": [201, 400],
+        "permissions": "Public"
+      }
     ]
 
     Backend Code:

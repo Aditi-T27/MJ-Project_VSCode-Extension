@@ -10,7 +10,7 @@
 			"type": "extensionHost",
 			"request": "launch",
 			"args": [ "--extensionDevelopmentPath=${workspaceFolder}"],
-			"env": { "GEMINI_API_KEY": ""},
+			"env": { "GEMINI_API_KEY": "AIzaSyCPbcROHK2IRPXuAFFK_MgzhgpxXwgv4Ew"},
 			"outFiles": [ "${workspaceFolder}/out/**/*.js" ],
 			"preLaunchTask": "${defaultBuildTask}"
 		}
